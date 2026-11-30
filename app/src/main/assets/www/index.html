@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b35">
+<title>TURF AI PRO — Analyseur hippique</title>
+<style>
+:root{--navy:#101b35;--navy2:#19294b;--gold:#f4c45e;--bg:#f3f5f9;--ink:#172033;--muted:#68738a;--line:#e2e7ef;--green:#147d55;--red:#b83d4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(130deg,var(--navy),#263d69);color:#fff;padding:24px 16px 28px}
+.wrap{max-width:980px;margin:auto}.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:14px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-size:25px;font-weight:900}
+h1{font-size:clamp(23px,5vw,34px);margin:0;letter-spacing:.3px}.tag{color:#d8e1f2;margin:5px 0 0;font-size:14px}
+main{max-width:980px;margin:18px auto;padding:0 12px 40px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 5px 18px #14213b0a}
+h2{font-size:18px;margin:0 0 14px;color:var(--navy)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-weight:650;font-size:13px;margin-bottom:6px;color:#35415a}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cfd7e4;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:15px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #d7b55e;border-color:#b88b27}
+small,.hint{color:var(--muted);font-size:12px;line-height:1.5}
+.filebox{border:2px dashed #b8c4d6;background:#f8faff;border-radius:13px;padding:18px;text-align:center}
+.filebox input{border:0;padding:8px}.preview{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px}.preview img{width:105px;height:95px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:10px;padding:12px 17px;font-weight:750;font-size:14px;cursor:pointer}
+.primary{background:var(--gold);color:#241b08;flex:1;min-width:190px}.secondary{background:#eaf0f8;color:var(--navy)}.danger{background:#fff0f0;color:var(--red)}
+.status{margin-top:12px;padding:11px 13px;border-radius:10px;background:#f0f4fa;color:#46536a;font-size:13px;display:none}.status.show{display:block}.status.error{background:#fff0f0;color:#a52d3b}.status.ok{background:#eaf8f1;color:#126543}
+.result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:14px;background:#fbfcff;border:1px solid var(--line);padding:16px;border-radius:12px;min-height:100px}
+.result h3{margin-top:0}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+details{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px}summary{font-weight:700;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.card{padding:14px}header{padding:20px 14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><div class="logo">🏇</div><div><h1>TURF AI PRO</h1><div class="tag">Analyseur intelligent — PLAT • TROT ATTELÉ • TROT MONTÉ</div></div></div>
+</div></header>
+<main>
+ <section class="card">
+  <h2>1. Connexion à l’intelligence artificielle</h2>
+  <div class="grid">
+   <div><label for="apiKey">Clé API OpenAI</label><input id="apiKey" type="password" placeholder="sk-..." autocomplete="off"><small>Utilisée uniquement pendant cette session. Elle n’est pas enregistrée dans l’historique.</small></div>
+   <div><label for="model">Modèle API</label><input id="model" value="gpt-5.5" placeholder="gpt-5.5"><small>Le modèle doit être disponible sur votre compte API.</small></div>
+  </div>
+  <details><summary>Conseils de sécurité pour la clé API</summary><p class="hint">Cette version est un fichier HTML qui appelle l’API depuis votre navigateur. N’hébergez pas ce fichier publiquement avec une clé intégrée et ne partagez jamais votre clé. Pour une application publique ou utilisée par plusieurs personnes, il faudra un serveur sécurisé qui conserve la clé côté serveur. L’utilisation de l’API peut entraîner une facturation distincte de l’abonnement ChatGPT.</p></details>
+ </section>
+
+ <section class="card">
+  <h2>2. Informations sur la course</h2>
+  <div class="grid">
+   <div><label for="discipline">Discipline</label><select id="discipline"><option>Trot attelé</option><option>Plat</option><option>Trot monté</option><option>Obstacle</option><option>À déterminer depuis le tableau</option></select></div>
+   <div><label for="race">Course / réunion</label><input id="race" placeholder="Ex. Vincennes R1C4 — Prix ..."></div>
+   <div><label for="date">Date de la course</label><input id="date" type="date"></div>
+   <div><label for="distance">Distance / piste</label><input id="distance" placeholder="Ex. 2700 m, grande piste"></div>
+   <div><label for="track">Hippodrome</label><input id="track" placeholder="Ex. Vincennes"></div>
+   <div><label for="conditions">Conditions particulières</label><input id="conditions" placeholder="Âge, sexe, corde, terrain, départ..."></div>
+  </div>
+  <div style="margin-top:12px"><label for="notes">Informations supplémentaires (facultatif)</label><textarea id="notes" rows="2" placeholder="Cotes, non-partants, météo, commentaires..."></textarea></div>
+ </section>
+
+ <section class="card">
+  <h2>3. Ajouter le tableau des partants</h2>
+  <div class="filebox"><div style="font-size:30px">📷</div><strong>Importer une ou plusieurs captures</strong><p class="hint">Photos nettes et complètes. Pour un tableau long, ajoute plusieurs captures dans l’ordre.</p><input id="images" type="file" accept="image/png,image/jpeg,image/webp" multiple><div id="preview" class="preview"></div></div>
+  <div class="actions"><button class="primary" id="analyze">✨ LANCER L’ANALYSE APPROFONDIE</button><button class="secondary" id="clear">Effacer</button></div>
+  <div id="status" class="status" role="status"></div>
+ </section>
+
+ <section class="card" id="resultCard">
+  <h2>4. Résultat de l’analyse</h2>
+  <div class="toolbar"><button class="secondary" id="copy">📋 Copier l’analyse</button><button class="secondary" id="save">💾 Enregistrer</button><button class="secondary" id="print">🖨️ Imprimer</button></div>
+  <div id="result" class="result">Votre analyse apparaîtra ici après l’importation du tableau et le lancement.</div>
+ </section>
+ <section class="card">
+  <h2>5. Historique des analyses</h2>
+  <div id="history" class="hint">Aucune analyse enregistrée.</div>
+  <button class="danger" id="clearHistory" style="margin-top:12px">Effacer l’historique</button>
+ </section>
+ <section class="card"><h2>Comment l’analyse est construite</h2><p class="hint">L’IA lit les informations visibles et évalue notamment la forme récente, la régularité, l’aptitude à la distance et à la piste, les chronos lorsqu’ils sont fournis, les gains, les conditions de poids, les drivers/jockeys, entraîneurs, ferrures et risques de faute. Elle produit 12 chevaux, 8 sélections, 3 bases, 4 outsiders, un complément et des combinaisons. Si une donnée n’est pas visible, elle doit le signaler au lieu de l’inventer.</p><p class="hint"><strong>Important :</strong> un pronostic est une estimation, jamais une garantie. Une capture seule ne donne pas toujours les chronos, l’état de forme complet ou les conditions du jour. Vérifiez les partants et les non-partants avant toute décision.</p></section>
+</main>
+<footer>TURF AI PRO • Version 1.0 • Analyse assistée par IA</footer>
+<script>
+const $=id=>document.getElementById(id);
+let selectedFiles=[], lastResult="";
+const status=(msg,type="")=>{const s=$("status");s.textContent=msg;s.className="status show "+type;};
+$("images").addEventListener("change",e=>{
+ selectedFiles=[...e.target.files].filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type));
+ $("preview").innerHTML="";
+ selectedFiles.forEach(f=>{const img=document.createElement("img");img.alt=f.name;img.src=URL.createObjectURL(f);$("preview").appendChild(img);});
+ if(selectedFiles.length) status(selectedFiles.length+" image(s) prête(s).","ok");
+});
+function fileToDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});}
+async function optimizeImage(file){
+ const src=await fileToDataURL(file);
+ return await new Promise((resolve,reject)=>{
+  const im=new Image();im.onload=()=>{
+   const max=2200,scale=Math.min(1,max/Math.max(im.width,im.height));
+   const c=document.createElement("canvas");c.width=Math.round(im.width*scale);c.height=Math.round(im.height*scale);
+   c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+   resolve(c.toDataURL("image/jpeg",.88));
+  };im.onerror=reject;im.src=src;
+ });
+}
+const promptText=`Tu es un analyste hippique méthodique, prudent et spécialisé en courses françaises. Analyse uniquement les éléments réellement lisibles dans les images et les informations fournies. N'invente jamais de chevaux, numéros, performances, chronos, ferrures, cotes, drivers, jockeys, entraîneurs ou données de course. Commence par identifier la course, la discipline et le nombre de partants. Vérifie que les images correspondent aux conditions annoncées. Si une capture est floue, tronquée ou incohérente, indique précisément les données manquantes et ne fabrique pas une sélection complète. Si des informations essentielles manquent, fais la meilleure analyse possible à partir des éléments visibles en indiquant le niveau de confiance limité.
+
+Évalue selon la discipline : forme et musique récente, régularité, aptitude à la distance et à l'hippodrome, chronos si disponibles, gains et niveau de course, poids/valeur en plat, corde et terrain en plat, départ/autostart ou volte, ferrure, driver/jockey, entraîneur, disqualifications et fautes au trot, engagement et cohérence des performances. Distingue les faits visibles de tes interprétations. Ne prétends pas avoir consulté des données en direct ou des sources externes si ce n'est pas le cas.
+
+Réponds en français avec cette structure claire :
+1) Identification et conditions de course.
+2) Tableau d'analyse de chaque partant (numéro, nom, points forts, risques, avis).
+3) Classement des 12 meilleurs chevaux, ou tous les partants s'il y en a moins de 12.
+4) Sélection des 8 meilleurs.
+5) Trois bases prioritaires avec justification et niveau de confiance (élevé/moyen/faible, jamais garantie).
+6) Quatre outsiders à surveiller (si le nombre de partants le permet).
+7) Un cheval de complément.
+8) Pronostic final de 5 chevaux, puis combinaison élargie de 8.
+9) Points de vigilance et données manquantes.
+Ne présente pas les bases comme sûres et ne garantis jamais un résultat. Explique brièvement pourquoi un cheval est écarté s'il est très mal classé.
+
+Informations saisies par l'utilisateur :
+Discipline : ${$("discipline").value}
+Course : ${$("race").value||"Non précisée"}
+Date : ${$("date").value||"Non précisée"}
+Hippodrome : ${$("track").value||"Non précisé"}
+Distance / piste : ${$("distance").value||"Non précisée"}
+Conditions : ${$("conditions").value||"Non précisées"}
+Notes complémentaires : ${$("notes").value||"Aucune"}`;
+function extractText(data){
+ if(data.output_text)return data.output_text;
+ let out=[];(data.output||[]).forEach(item=>(item.content||[]).forEach(c=>{if(c.type==="output_text"&&c.text)out.push(c.text)}));
+ return out.join("\n");
+}
+$("analyze").addEventListener("click",async()=>{
+ const key=$("apiKey").value.trim(), model=$("model").value.trim()||"gpt-5.5";
+ if(!key){status("Ajoute ta clé API OpenAI pour lancer l’analyse.","error");$("apiKey").focus();return;}
+ if(!selectedFiles.length){status("Ajoute au moins une capture du tableau des partants.","error");return;}
+ const btn=$("analyze");btn.disabled=true;btn.textContent="Analyse en cours…";
+ try{
+  status("Préparation des images et lecture des partants…");
+  const content=[{type:"input_text",text:promptText}];
+  for(let i=0;i<selectedFiles.length;i++){status("Lecture de l’image "+(i+1)+"/"+selectedFiles.length+"…");content.push({type:"input_image",image_url:await optimizeImage(selectedFiles[i]),detail:"high"});}
+  status("L’IA analyse les partants. Cela peut prendre une minute…");
+  const res=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model,input:[{role:"user",content}]})});
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error?.message||("Erreur API HTTP "+res.status));
+  const answer=extractText(data);
+  if(!answer)throw new Error("L’API n’a pas renvoyé de texte exploitable.");
+  lastResult=answer;$("result").textContent=answer;status("Analyse terminée. Vérifie les données et les non-partants avant utilisation.","ok");
+ }catch(err){status("Échec de l’analyse : "+err.message+" Vérifie la clé API, le modèle, la connexion et les limites de ton compte.","error");}
+ finally{btn.disabled=false;btn.textContent="✨ LANCER L’ANALYSE APPROFONDIE";}
+});
+$("copy").onclick=async()=>{const t=lastResult||$("result").innerText;if(!t){status("Aucune analyse à copier.","error");return;}try{await navigator.clipboard.writeText(t);status("Analyse copiée dans le presse-papiers.","ok");}catch(e){status("Copie non autorisée par le navigateur. Sélectionne le texte et copie-le manuellement.","error");}};
+function getHistory(){try{return JSON.parse(localStorage.getItem("turfai_history")||"[]")}catch(e){return[]}}
+function renderHistory(){const h=getHistory();$("history").innerHTML="";if(!h.length){$("history").textContent="Aucune analyse enregistrée.";return;}h.slice().reverse().forEach((x,i)=>{const d=document.createElement("details");const s=document.createElement("summary");s.textContent=x.title+" — "+x.saved;const p=document.createElement("pre");p.style.whiteSpace="pre-wrap";p.style.fontFamily="inherit";p.textContent=x.text;d.append(s,p);$("history").append(d);});}
+$("save").onclick=()=>{const t=lastResult||$("result").innerText;if(!t||t.startsWith("Votre analyse")){status("Aucune analyse à enregistrer.","error");return;}const title=$("race").value||$("track").value||"Analyse hippique";const h=getHistory();h.push({title,saved:new Date().toLocaleString("fr-FR"),text:t});localStorage.setItem("turfai_history",JSON.stringify(h.slice(-30)));renderHistory();status("Analyse enregistrée sur cet appareil.","ok");};
+$("print").onclick=()=>window.print();
+$("clear").onclick=()=>{selectedFiles=[];$("images").value="";$("preview").innerHTML="";$("race").value="";$("distance").value="";$("track").value="";$("conditions").value="";$("notes").value="";status("Formulaire réinitialisé.");};
+$("clearHistory").onclick=()=>{if(confirm("Effacer tout l’historique enregistré sur cet appareil ?")){localStorage.removeItem("turfai_history");renderHistory();}};
+renderHistory();
+</script>
+</body></html>
